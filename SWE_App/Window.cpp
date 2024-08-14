@@ -68,7 +68,7 @@ void Window::InitializeButtons()
 	// long buttons sizer 3x horizontally larger than square buttons
 	buttonsSizer->Add(longButtonsSizer, CreateSizerFlags(3));
 
-	// clear and binary operators
+	// clear and binary operators 
 	wxBoxSizer* squareButtonsSizer = new wxBoxSizer(wxVERTICAL);
 
 	wxButton* clearButton = new wxButton(this, CLEAR_ID, "C");
