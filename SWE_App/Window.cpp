@@ -1,10 +1,38 @@
 #include "Window.h"
 
+wxBEGIN_EVENT_TABLE(Window, wxFrame)
+	EVT_BUTTON(wxID_ANY, Window::OnButtonClick)
+wxEND_EVENT_TABLE()
+
 wxSizerFlags Window::CreateSizerFlags(const int& proportion, const int& border)
 {
 	wxSizerFlags sizerFlag(proportion);
 	sizerFlag.Expand().Border(wxALL, border);
 	return sizerFlag;
+}
+
+Window::buttonType Window::GetType(const wxString& label)
+{
+	wxString unary = "SINCOSTAN-";
+	wxString digits = "0123456789.";
+	wxString binary = "+-*/%";
+
+	if (unary.Find(label) != wxNOT_FOUND)
+	{
+		return TYPE_UNARY_OPERATOR;
+	}
+	else if (binary.Find(label) != wxNOT_FOUND)
+	{
+		return TYPE_BINARY_OPERATOR;
+	}
+	else if (digits.Find(label) != wxNOT_FOUND)
+	{
+		return TYPE_DIGIT;
+	}
+	else
+	{
+		return TYPE_UNKNOWN;
+	}
 }
 
 void Window::InitializeButtons()
@@ -15,12 +43,12 @@ void Window::InitializeButtons()
 	// text control & delete/enter buttons
 	wxBoxSizer* textInputSizer = new wxBoxSizer(wxHORIZONTAL);
 
-	wxTextCtrl* calculationInput = new wxTextCtrl(this, CALCULATION_INPUT_ID, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_RIGHT);
-	int fontSize = calculationInput->GetSize().y;
-	calculationInput->SetFont(wxFont(wxFontInfo(fontSize)));
+	pCalculationInput = new wxTextCtrl(this, CALCULATION_INPUT_ID, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_RIGHT);
+	int fontSize = pCalculationInput->GetSize().y;
+	pCalculationInput->SetFont(wxFont(wxFontInfo(fontSize)));
 
 	// text ctrl 4x horizontally larger than edit buttons sizer
-	textInputSizer->Add(calculationInput, CreateSizerFlags(4));
+	textInputSizer->Add(pCalculationInput, CreateSizerFlags(4));
 
 	wxBoxSizer* editButtonSizer = new wxBoxSizer(wxVERTICAL);
 	wxButton* deleteButton = new wxButton(this, DELETE_ID, "<-");
@@ -49,7 +77,7 @@ void Window::InitializeButtons()
 	longButtonsSizer->Add(unaryOperatorSizer, defaultFlags);
 
 	// numbers 0-9, dot, and negative sign
-	int numberIDs[12] = { DOT_ID, ZERO_ID, NEGATIVE_ID, ONE_ID, TWO_ID, THREE_ID, FOUR_ID, FIVE_ID, SIX_ID, SEVEN_ID, EIGHT_ID, NINE_ID };
+	int numberIDs[12] = { DOT_ID, ZERO_ID, NEGATION_ID, ONE_ID, TWO_ID, THREE_ID, FOUR_ID, FIVE_ID, SIX_ID, SEVEN_ID, EIGHT_ID, NINE_ID };
 	wxString numberLabels[12] = { ".", "0", "-", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
 
 	int digit = 11;
@@ -74,8 +102,8 @@ void Window::InitializeButtons()
 	wxButton* clearButton = new wxButton(this, CLEAR_ID, "C");
 	squareButtonsSizer->Add(clearButton, defaultFlags);
 
-	int binaryIDs[5] = { PLUS_ID, MINUS_ID, MULTIPLICATION_ID, DIVISION_ID, MOD_ID };
-	wxString binaryLabels[5] = { "+","–","×","÷","%" };
+	int binaryIDs[5] = { ADDITION_ID, SUBTRACTION_ID, MULTIPLICATION_ID, DIVISION_ID, MOD_ID };
+	wxString binaryLabels[5] = { "+","-","*","/","%" };
 
 	for (int i = 0; i < 5; i++)
 	{
@@ -87,6 +115,47 @@ void Window::InitializeButtons()
 
 	// buttons sizer 4x vertically larger than text input sizer
 	pMainSizer->Add(buttonsSizer, CreateSizerFlags(4));
+}
+
+void Window::OnButtonClick(wxCommandEvent& event)
+{
+	int id = event.GetId();
+	wxButton* buttonObject = dynamic_cast<wxButton*>(event.GetEventObject());
+
+	int length = pCalculationInput->GetLastPosition();	
+	wxString equation = pCalculationInput->GetValue();
+	
+	switch (id / 1000)
+	{
+	case TYPE_INPUT:
+		if (id == DELETE_ID)
+		{
+			pCalculationInput->Remove(length - 1, length);
+		}
+		else if (id == CLEAR_ID)
+		{
+			pCalculationInput->Clear();
+		}
+		else if (id == ENTER_ID)
+		{
+			//Calculate(equation);
+		}
+		break;
+	case TYPE_UNARY_OPERATOR:
+		pCalculationInput->AppendText(buttonObject->GetLabel());
+		break;
+	case TYPE_DIGIT:
+		pCalculationInput->AppendText(buttonObject->GetLabel());
+		break;
+	case TYPE_BINARY_OPERATOR:
+		if (GetType(equation.Last()) != TYPE_BINARY_OPERATOR)
+		{
+			pCalculationInput->AppendText(buttonObject->GetLabel());
+		}
+		break;
+	default:
+		break;
+	}
 }
 
 Window::Window() : wxFrame(nullptr, wxID_ANY, "Calculator", wxPoint(200, 200), wxSize(400, 600)),
