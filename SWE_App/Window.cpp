@@ -1,4 +1,5 @@
 #include "Window.h"
+#include <math.h>
 
 wxBEGIN_EVENT_TABLE(Window, wxFrame)
 	EVT_BUTTON(wxID_ANY, Window::OnButtonClick)
@@ -13,7 +14,7 @@ wxSizerFlags Window::CreateSizerFlags(const int& proportion, const int& border)
 
 Window::buttonType Window::GetType(const wxString& label)
 {
-	wxString unary = "SINCOSTAN-";
+	wxString unary = "SINCOSTAN—";
 	wxString digits = "0123456789.";
 	wxString binary = "+-*/%";
 
@@ -32,6 +33,38 @@ Window::buttonType Window::GetType(const wxString& label)
 	else
 	{
 		return TYPE_UNKNOWN;
+	}
+}
+// Checks if last operand contains a dot
+bool Window::CanAddDot(const wxString& input, int currPos)
+{
+	int lastOperand = -1;
+	// try to find the position of last binary operator
+	for (int i = currPos - 1; i >= 0; i--)
+	{
+		if (GetType(input[i]) == TYPE_BINARY_OPERATOR)
+		{
+			lastOperand = i;
+			break;
+		}
+	}
+	wxString operand;
+	if (lastOperand == -1) // no binary operator found, entire input is operand
+	{
+		operand = input;
+	}
+	else
+	{
+		operand = input.SubString(lastOperand + 1, currPos - 1);
+	}
+
+	if (operand.Contains('.'))
+	{
+		return false;
+	}
+	else
+	{
+		return true;
 	}
 }
 
@@ -78,7 +111,7 @@ void Window::InitializeButtons()
 
 	// numbers 0-9, dot, and negative sign
 	int numberIDs[12] = { DOT_ID, ZERO_ID, NEGATION_ID, ONE_ID, TWO_ID, THREE_ID, FOUR_ID, FIVE_ID, SIX_ID, SEVEN_ID, EIGHT_ID, NINE_ID };
-	wxString numberLabels[12] = { ".", "0", "-", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+	wxString numberLabels[12] = { ".", "0", "—", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
 
 	int digit = 11;
 	while (digit > 0)
@@ -123,6 +156,7 @@ void Window::OnButtonClick(wxCommandEvent& event)
 	wxButton* buttonObject = dynamic_cast<wxButton*>(event.GetEventObject());
 
 	int length = pCalculationInput->GetLastPosition();	
+	int currPos = pCalculationInput->GetInsertionPoint();
 	wxString equation = pCalculationInput->GetValue();
 	
 	switch (id / 1000)
@@ -136,19 +170,42 @@ void Window::OnButtonClick(wxCommandEvent& event)
 		{
 			pCalculationInput->Clear();
 		}
-		else if (id == ENTER_ID)
+		else if (id == ENTER_ID && !pCalculationInput->IsEmpty())
 		{
-			//Calculate(equation);
+			//equation = std::to_string(Calculate(equation));
+			pCalculationInput->Clear();
+			pCalculationInput->ChangeValue(equation);
 		}
 		break;
 	case TYPE_UNARY_OPERATOR:
+		if (!pCalculationInput->IsEmpty() && GetType(equation.Last()) == TYPE_DIGIT)
+		{
+			pCalculationInput->AppendText('*');
+		}
 		pCalculationInput->AppendText(buttonObject->GetLabel());
+		pCalculationInput->AppendText(' ');
 		break;
 	case TYPE_DIGIT:
+		if (buttonObject->GetLabel() == ".")
+		{
+			if (pCalculationInput->IsEmpty() || GetType(equation.Last()) != TYPE_DIGIT)
+			{
+				pCalculationInput->AppendText('0');
+			}
+			else if (!CanAddDot(equation, currPos))
+			{
+				return;
+			}
+		}
 		pCalculationInput->AppendText(buttonObject->GetLabel());
 		break;
 	case TYPE_BINARY_OPERATOR:
-		if (GetType(equation.Last()) != TYPE_BINARY_OPERATOR)
+		if (pCalculationInput->IsEmpty())
+		{
+			pCalculationInput->AppendText('0');
+			pCalculationInput->AppendText(buttonObject->GetLabel());
+		}
+		else if (GetType(equation.Last()) != TYPE_BINARY_OPERATOR)
 		{
 			pCalculationInput->AppendText(buttonObject->GetLabel());
 		}
@@ -158,7 +215,7 @@ void Window::OnButtonClick(wxCommandEvent& event)
 	}
 }
 
-Window::Window() : wxFrame(nullptr, wxID_ANY, "Calculator", wxPoint(200, 200), wxSize(400, 600)),
+Window::Window() : wxFrame(nullptr, wxID_ANY, "Calculator", wxPoint(200, 200), wxSize(700, 600)),
 	pMainSizer(new wxBoxSizer(wxVERTICAL))
 {
 	InitializeButtons();

@@ -1,6 +1,7 @@
 #pragma once
 #include <wx/wx.h>
 #include <wx/textctrl.h>
+#include <wx/tokenzr.h>
 
 class Window : public wxFrame
 {
@@ -46,6 +47,7 @@ private:
 	};
 
 	buttonType GetType(const wxString& label);
+	bool CanAddDot(const wxString& input, int currPos);
 	wxSizerFlags CreateSizerFlags(const int& proportion = 1, const int& border = 2);
 	void InitializeButtons();
 
