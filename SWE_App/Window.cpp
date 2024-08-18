@@ -1,3 +1,5 @@
+#define EN_DASH wxChar(8211)
+
 #include "Window.h"
 #include <math.h>
 
@@ -32,7 +34,7 @@ Window::buttonType Window::GetType(const wxString& label)
 {
 	wxString unary = "SINCOSTAN-";
 	wxString digits = "0123456789.";
-	wxString binary = "+—*/%";
+	wxString binary = "+–*/%";
 
 	if (unary.Find(label) != wxNOT_FOUND)
 	{
@@ -52,12 +54,13 @@ Window::buttonType Window::GetType(const wxString& label)
 	}
 }
 
-// Checks if last operand contains a dot
-bool Window::CanAddDot(const wxString& input, int currPos)
+// Checks if last operand contains a passed in substring
+bool Window::OperandContains(const wxString& input, const wxString& sub)
 {
+	int length = input.length();
 	int lastOperand = -1;
 	// try to find the position of last binary operator
-	for (int i = currPos - 1; i >= 0; i--)
+	for (int i = length - 1; i >= 0; i--)
 	{
 		if (GetType(input[i]) == TYPE_BINARY_OPERATOR)
 		{
@@ -72,27 +75,27 @@ bool Window::CanAddDot(const wxString& input, int currPos)
 	}
 	else
 	{
-		operand = input.SubString(lastOperand + 1, currPos - 1);
+		operand = input.SubString(lastOperand + 1, length - 1);
 	}
 
-	if (operand.Contains('.'))
-	{
-		return false;
-	}
-	else
+	if (operand.Contains(sub))
 	{
 		return true;
 	}
+	else
+	{
+		return false;
+	}
 }
 
-double Window::Calculate(const wxString& equation)
+wxString Window::Calculate(const wxString& equation)
 {
 	wxString formattedEquation = equation;
 	formattedEquation.Replace("SIN ", "S");
 	formattedEquation.Replace("COS ", "C");
 	formattedEquation.Replace("TAN ", "T");
 
-	wxStringTokenizer tokenizer(formattedEquation, "SCT+-*/%");
+	wxStringTokenizer tokenizer(formattedEquation, "SCT-+–*/%");
 
 	wxString firstToken = tokenizer.GetNextToken();
 	double prevToken = 0.0;
@@ -106,28 +109,35 @@ double Window::Calculate(const wxString& equation)
 	{
 		char currOperator = tokenizer.GetLastDelimiter();
 		wxString currToken = tokenizer.GetNextToken();
-		switch (currOperator)
+		if (IsValidNumber(currToken))
 		{
-		case 'S':
-			prevToken = sin(std::stod(currToken.ToStdString()));
-			break;
-		case 'C':
-			prevToken = cos(std::stod(currToken.ToStdString()));
-			break;
-		case 'T':
-			prevToken = tan(std::stod(currToken.ToStdString()));
-			break;
-		case '-':
-			prevToken *= -1;
-		default:
-			break;
+			switch (currOperator)
+			{
+			case 'S':
+				prevToken = sin(std::stod(currToken.ToStdString()));
+				break;
+			case 'C':
+				prevToken = cos(std::stod(currToken.ToStdString()));
+				break;
+			case 'T':
+				prevToken = tan(std::stod(currToken.ToStdString()));
+				break;
+			case '-':
+				prevToken = std::stod(currToken.ToStdString()) * -1;
+			default:
+				break;
+			}
+		}
+		else
+		{
+			return "INVALID EQUATION";
 		}
 	}
 
 	// loop for tokens after first
 	while (tokenizer.HasMoreTokens())
 	{
-		char currOperator = tokenizer.GetLastDelimiter();
+		wxChar currOperator = tokenizer.GetLastDelimiter();
 		wxString currToken = tokenizer.GetNextToken();
 		double nextToken;
 		if (IsValidNumber(currToken)) // check if after the binary operator there is a number
@@ -137,23 +147,32 @@ double Window::Calculate(const wxString& equation)
 		else // if after the binary operator there is a unary operation
 		{
 			char unaryOperator = tokenizer.GetLastDelimiter();
-			nextToken = std::stod(tokenizer.GetNextToken().ToStdString());
-			switch (unaryOperator)
+			wxString nextTokenCheck = tokenizer.GetNextToken();
+			if (IsValidNumber(nextTokenCheck))
 			{
-			case 'S':
-				nextToken = sin(nextToken);
-				break;
-			case 'C':
-				nextToken = cos(nextToken);
-				break;
-			case 'T':
-				nextToken = tan(nextToken);
-				break;
-			case '-':
-				nextToken *= -1;
-			default:
-				break;
+				nextToken = std::stod(nextTokenCheck.ToStdString());
+				switch (unaryOperator)
+				{
+				case 'S':
+					nextToken = sin(nextToken);
+					break;
+				case 'C':
+					nextToken = cos(nextToken);
+					break;
+				case 'T':
+					nextToken = tan(nextToken);
+					break;
+				case '-':
+					nextToken *= -1;
+				default:
+					break;
+				}
 			}
+			else
+			{
+				return "INCOMPLETE EQUATION";
+			}
+			
 		}
 		// apply binary operation
 		switch (currOperator)
@@ -161,22 +180,30 @@ double Window::Calculate(const wxString& equation)
 		case '+':
 			prevToken += nextToken;
 			break;
-		case '—':
+		case EN_DASH:
 			prevToken -= nextToken;
 			break;
 		case '*':
 			prevToken *= nextToken;
 			break;
 		case '/':
+			if (nextToken == 0)
+			{
+				return "MATH ERROR";
+			}
 			prevToken /= nextToken;
 			break;
 		case '%':
+			if (nextToken == 0)
+			{
+				return "MATH ERROR";
+			}
 			prevToken = fmod(prevToken, nextToken);
 		default:
 			break;
 		}
 	}
-	return prevToken;
+	return std::to_string(prevToken);
 }
 
 void Window::InitializeButtons()
@@ -247,7 +274,7 @@ void Window::InitializeButtons()
 	squareButtonsSizer->Add(clearButton, defaultFlags);
 
 	int binaryIDs[5] = { ADDITION_ID, SUBTRACTION_ID, MULTIPLICATION_ID, DIVISION_ID, MOD_ID };
-	wxString binaryLabels[5] = { "+","—","*","/","%" };
+	wxString binaryLabels[5] = { "+","–","*","/","%" };
 
 	for (int i = 0; i < 5; i++)
 	{
@@ -265,7 +292,7 @@ void Window::OnButtonClick(wxCommandEvent& event)
 {
 	int id = event.GetId();
 	wxButton* buttonObject = dynamic_cast<wxButton*>(event.GetEventObject());
-
+	wxString label = buttonObject->GetLabel();
 	int length = pCalculationInput->GetLastPosition();	
 	int currPos = pCalculationInput->GetInsertionPoint();
 	wxString equation = pCalculationInput->GetValue();
@@ -289,43 +316,66 @@ void Window::OnButtonClick(wxCommandEvent& event)
 		}
 		else if (id == ENTER_ID && !pCalculationInput->IsEmpty())
 		{
-			equation = std::to_string(Calculate(equation));
-			pCalculationInput->Clear();
-			pCalculationInput->ChangeValue(equation);
+			if (GetType(equation.Last()) != TYPE_DIGIT)
+			{
+				pCalculationInput->ChangeValue(equation);
+				pCalculationInput->ChangeValue("INVALID EQUATION");
+			}
+			else
+			{
+				equation = Calculate(equation);
+				pCalculationInput->Clear();
+				pCalculationInput->ChangeValue(equation);
+				
+			}
 			answerDisplayed = true;
 		}
 		break;
 	case TYPE_UNARY_OPERATOR:
 		if (!pCalculationInput->IsEmpty() && GetType(equation.Last()) == TYPE_DIGIT)
 		{
+			if (equation.Last() == '.')
+			{
+				pCalculationInput->AppendText('0');
+			}
 			pCalculationInput->AppendText('*');
+		}		
+		if (label == "-")
+		{
+			if (OperandContains(pCalculationInput->GetValue(), '-'))
+			{
+				return;
+			}
 		}
-		pCalculationInput->AppendText(buttonObject->GetLabel());
-		pCalculationInput->AppendText(' ');
+		pCalculationInput->AppendText(label);
+		if (label != "-")
+		{
+			pCalculationInput->AppendText(' ');
+		}
 		break;
 	case TYPE_DIGIT:
-		if (buttonObject->GetLabel() == ".")
+		if (label == ".")
 		{
 			if (pCalculationInput->IsEmpty() || GetType(equation.Last()) != TYPE_DIGIT)
 			{
 				pCalculationInput->AppendText('0');
 			}
-			else if (!CanAddDot(equation, currPos))
+			else if (OperandContains(equation, '.'))
 			{
 				return;
 			}
 		}
-		pCalculationInput->AppendText(buttonObject->GetLabel());
+		pCalculationInput->AppendText(label);
 		break;
 	case TYPE_BINARY_OPERATOR:
-		if (pCalculationInput->IsEmpty())
+		if (pCalculationInput->IsEmpty() || equation.Last() == '.')
 		{
 			pCalculationInput->AppendText('0');
-			pCalculationInput->AppendText(buttonObject->GetLabel());
+			pCalculationInput->AppendText(label);
 		}
 		else if (GetType(equation.Last()) != TYPE_BINARY_OPERATOR)
 		{
-			pCalculationInput->AppendText(buttonObject->GetLabel());
+			pCalculationInput->AppendText(label);
 		}
 		break;
 	default:

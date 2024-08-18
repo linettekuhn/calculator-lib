@@ -46,11 +46,11 @@ private:
 		DIVISION_ID,
 		MOD_ID
 	};
-	double Calculate(const wxString& equation);
+	wxString Calculate(const wxString& equation);
 
 	bool IsValidNumber(const wxString& number);
 	buttonType GetType(const wxString& label);
-	bool CanAddDot(const wxString& input, int currPos);
+	bool OperandContains(const wxString& input, const wxString& sub);
 	wxSizerFlags CreateSizerFlags(const int& proportion = 1, const int& border = 2);
 	void InitializeButtons();
 
