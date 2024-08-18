@@ -8,6 +8,7 @@ class Window : public wxFrame
 private:
 	wxBoxSizer* pMainSizer;
 	wxTextCtrl* pCalculationInput;
+	bool answerDisplayed = false;
 
 	enum buttonType
 	{
@@ -45,7 +46,9 @@ private:
 		DIVISION_ID,
 		MOD_ID
 	};
+	double Calculate(const wxString& equation);
 
+	bool IsValidNumber(const wxString& number);
 	buttonType GetType(const wxString& label);
 	bool CanAddDot(const wxString& input, int currPos);
 	wxSizerFlags CreateSizerFlags(const int& proportion = 1, const int& border = 2);

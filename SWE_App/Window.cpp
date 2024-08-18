@@ -12,11 +12,27 @@ wxSizerFlags Window::CreateSizerFlags(const int& proportion, const int& border)
 	return sizerFlag;
 }
 
+bool Window::IsValidNumber(const wxString& number)
+{
+	if (number.length() == 0)
+	{
+		return false;
+	}
+	for (int i = 0; i < number.length(); i++)
+	{
+		if (GetType(number[i]) != TYPE_DIGIT)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
 Window::buttonType Window::GetType(const wxString& label)
 {
-	wxString unary = "SINCOSTAN—";
+	wxString unary = "SINCOSTAN-";
 	wxString digits = "0123456789.";
-	wxString binary = "+-*/%";
+	wxString binary = "+—*/%";
 
 	if (unary.Find(label) != wxNOT_FOUND)
 	{
@@ -35,6 +51,7 @@ Window::buttonType Window::GetType(const wxString& label)
 		return TYPE_UNKNOWN;
 	}
 }
+
 // Checks if last operand contains a dot
 bool Window::CanAddDot(const wxString& input, int currPos)
 {
@@ -66,6 +83,100 @@ bool Window::CanAddDot(const wxString& input, int currPos)
 	{
 		return true;
 	}
+}
+
+double Window::Calculate(const wxString& equation)
+{
+	wxString formattedEquation = equation;
+	formattedEquation.Replace("SIN ", "S");
+	formattedEquation.Replace("COS ", "C");
+	formattedEquation.Replace("TAN ", "T");
+
+	wxStringTokenizer tokenizer(formattedEquation, "SCT+-*/%");
+
+	wxString firstToken = tokenizer.GetNextToken();
+	double prevToken = 0.0;
+
+	if (IsValidNumber(firstToken)) // check if first token is number
+	{
+		prevToken = std::stod(firstToken.ToStdString());
+
+	}
+	else // else it is unary operator
+	{
+		char currOperator = tokenizer.GetLastDelimiter();
+		wxString currToken = tokenizer.GetNextToken();
+		switch (currOperator)
+		{
+		case 'S':
+			prevToken = sin(std::stod(currToken.ToStdString()));
+			break;
+		case 'C':
+			prevToken = cos(std::stod(currToken.ToStdString()));
+			break;
+		case 'T':
+			prevToken = tan(std::stod(currToken.ToStdString()));
+			break;
+		case '-':
+			prevToken *= -1;
+		default:
+			break;
+		}
+	}
+
+	// loop for tokens after first
+	while (tokenizer.HasMoreTokens())
+	{
+		char currOperator = tokenizer.GetLastDelimiter();
+		wxString currToken = tokenizer.GetNextToken();
+		double nextToken;
+		if (IsValidNumber(currToken)) // check if after the binary operator there is a number
+		{
+			nextToken = std::stod(currToken.ToStdString());
+		}
+		else // if after the binary operator there is a unary operation
+		{
+			char unaryOperator = tokenizer.GetLastDelimiter();
+			nextToken = std::stod(tokenizer.GetNextToken().ToStdString());
+			switch (unaryOperator)
+			{
+			case 'S':
+				nextToken = sin(nextToken);
+				break;
+			case 'C':
+				nextToken = cos(nextToken);
+				break;
+			case 'T':
+				nextToken = tan(nextToken);
+				break;
+			case '-':
+				nextToken *= -1;
+			default:
+				break;
+			}
+		}
+		// apply binary operation
+		switch (currOperator)
+		{
+		case '+':
+			prevToken += nextToken;
+			break;
+		case '—':
+			prevToken -= nextToken;
+			break;
+		case '*':
+			prevToken *= nextToken;
+			break;
+		case '/':
+			prevToken /= nextToken;
+			break;
+		case '%':
+			prevToken = fmod(prevToken, nextToken);
+		default:
+			break;
+		}
+	}
+	return prevToken;
 }
 
 void Window::InitializeButtons()
@@ -111,7 +222,7 @@ void Window::InitializeButtons()
 
 	// numbers 0-9, dot, and negative sign
 	int numberIDs[12] = { DOT_ID, ZERO_ID, NEGATION_ID, ONE_ID, TWO_ID, THREE_ID, FOUR_ID, FIVE_ID, SIX_ID, SEVEN_ID, EIGHT_ID, NINE_ID };
-	wxString numberLabels[12] = { ".", "0", "—", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+	wxString numberLabels[12] = { ".", "0", "-", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
 
 	int digit = 11;
 	while (digit > 0)
@@ -136,7 +247,7 @@ void Window::InitializeButtons()
 	squareButtonsSizer->Add(clearButton, defaultFlags);
 
 	int binaryIDs[5] = { ADDITION_ID, SUBTRACTION_ID, MULTIPLICATION_ID, DIVISION_ID, MOD_ID };
-	wxString binaryLabels[5] = { "+","-","*","/","%" };
+	wxString binaryLabels[5] = { "+","—","*","/","%" };
 
 	for (int i = 0; i < 5; i++)
 	{
@@ -158,6 +269,12 @@ void Window::OnButtonClick(wxCommandEvent& event)
 	int length = pCalculationInput->GetLastPosition();	
 	int currPos = pCalculationInput->GetInsertionPoint();
 	wxString equation = pCalculationInput->GetValue();
+
+	if (answerDisplayed)
+	{
+		pCalculationInput->Clear();
+		answerDisplayed = false;
+	}
 	
 	switch (id / 1000)
 	{
@@ -172,9 +289,10 @@ void Window::OnButtonClick(wxCommandEvent& event)
 		}
 		else if (id == ENTER_ID && !pCalculationInput->IsEmpty())
 		{
-			//equation = std::to_string(Calculate(equation));
+			equation = std::to_string(Calculate(equation));
 			pCalculationInput->Clear();
 			pCalculationInput->ChangeValue(equation);
+			answerDisplayed = true;
 		}
 		break;
 	case TYPE_UNARY_OPERATOR:
