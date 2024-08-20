@@ -3,6 +3,7 @@
 #include <wx/textctrl.h>
 #include <wx/tokenzr.h>
 #include "Utility.h"
+#include "ButtonFactory.h"
 
 class Window : public wxFrame
 {
@@ -12,8 +13,6 @@ private:
 	bool answerDisplayed = false;
 
 	wxString Calculate(const wxString& equation);
-	void InitializeButtons();
-
 	void OnButtonClick(wxCommandEvent& event);
 
 public:
