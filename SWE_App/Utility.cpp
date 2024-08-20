@@ -1,0 +1,81 @@
+#include "Utility.h"
+
+buttonType Utility::GetType(const wxString& label)
+{
+	wxString unary = "SINCOSTAN-";
+	wxString digits = "0123456789.";
+	wxString binary = "+–*/%";
+
+	if (unary.Find(label) != wxNOT_FOUND)
+	{
+		return TYPE_UNARY_OPERATOR;
+	}
+	else if (binary.Find(label) != wxNOT_FOUND)
+	{
+		return TYPE_BINARY_OPERATOR;
+	}
+	else if (digits.Find(label) != wxNOT_FOUND)
+	{
+		return TYPE_DIGIT;
+	}
+	else
+	{
+		return TYPE_UNKNOWN;
+	}
+}
+
+bool Utility::IsValidNumber(const wxString& number)
+{
+	if (number.length() == 0)
+	{
+		return false;
+	}
+	for (int i = 0; i < number.length(); i++)
+	{
+		if (GetType(number[i]) != TYPE_DIGIT)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+bool Utility::OperandContains(const wxString& input, const wxString& sub)
+{
+	int length = input.length();
+	int lastOperand = -1;
+	// try to find the position of last binary operator
+	for (int i = length - 1; i >= 0; i--)
+	{
+		if (GetType(input[i]) == TYPE_BINARY_OPERATOR)
+		{
+			lastOperand = i;
+			break;
+		}
+	}
+	wxString operand;
+	if (lastOperand == -1) // no binary operator found, entire input is operand
+	{
+		operand = input;
+	}
+	else
+	{
+		operand = input.SubString(lastOperand + 1, length - 1);
+	}
+
+	if (operand.Contains(sub))
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+
+wxSizerFlags Utility::CreateSizerFlags(const int& proportion, const int& border)
+{
+	wxSizerFlags sizerFlag(proportion);
+	sizerFlag.Expand().Border(wxALL, border);
+	return sizerFlag;
+}
