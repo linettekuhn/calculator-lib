@@ -140,7 +140,7 @@ void Window::OnButtonClick(wxCommandEvent& event)
 		answerDisplayed = false;
 	}
 	
-	switch (id / 1000)
+	switch (Utility::GetIDType(id))
 	{
 	case TYPE_INPUT:
 		if (id == DELETE_ID)
@@ -224,6 +224,7 @@ Window::Window() : wxFrame(nullptr, wxID_ANY, "Calculator", wxPoint(200, 200), w
 	pMainSizer(new wxBoxSizer(wxVERTICAL)),
 	pCalculationInput(new wxTextCtrl(this, CALCULATION_INPUT_ID, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_RIGHT))
 {	
+	SetMinSize(wxSize(320, 270));
 	ButtonFactory buttonFactory(this);
 
 	// text input
@@ -234,7 +235,7 @@ Window::Window() : wxFrame(nullptr, wxID_ANY, "Calculator", wxPoint(200, 200), w
 
 	// buttons sizer 4x vertically larger than text input sizer
 	pMainSizer->Add(buttonFactory.CreateButtons(), Utility::CreateSizerFlags(4));
-	
+
 	SetSizer(pMainSizer);
 }
 

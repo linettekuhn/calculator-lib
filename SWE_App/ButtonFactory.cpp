@@ -6,29 +6,6 @@ wxButton* ButtonFactory::CreateButton(const int& id, const wxString& label)
     return button;
 }
 
-wxButton* ButtonFactory::CreateClearButton()
-{
-	wxButton* clearButton = new wxButton(pMainWindow, CLEAR_ID, "C");
-	return clearButton;
-}
-
-wxButton* ButtonFactory::CreateDeleteButton()
-{
-	wxButton* deleteButton = new wxButton(pMainWindow, DELETE_ID, "<-");
-	return deleteButton;
-}
-
-wxButton* ButtonFactory::CreateEnterButton()
-{
-	wxButton* enterButton = new wxButton(pMainWindow, ENTER_ID, "=");
-	return enterButton;
-}
-
-wxButton* ButtonFactory::CreateInputButton(const int& id, const wxString& label)
-{
-    return CreateButton(id, label);
-}
-
 wxBoxSizer* ButtonFactory::CreateTextInput(wxTextCtrl* textCtrl)
 {	
 	// text ctrl 4x horizontally larger than edit buttons sizer
@@ -36,8 +13,8 @@ wxBoxSizer* ButtonFactory::CreateTextInput(wxTextCtrl* textCtrl)
 	textInputSizer->Add(textCtrl, Utility::CreateSizerFlags(4));
 
 	wxBoxSizer* editButtonSizer = new wxBoxSizer(wxVERTICAL);
-	editButtonSizer->Add(CreateInputButton(DELETE_ID, "<-"), mDefaultFlags);
-	editButtonSizer->Add(CreateInputButton(ENTER_ID, "="), mDefaultFlags);
+	editButtonSizer->Add(CreateButton(DELETE_ID, "<-"), mDefaultFlags);
+	editButtonSizer->Add(CreateButton(ENTER_ID, "="), mDefaultFlags);
 
 	textInputSizer->Add(editButtonSizer, mDefaultFlags);
     
@@ -112,7 +89,7 @@ wxBoxSizer* ButtonFactory::CreateButtons()
 	// shorter shaped buttons
 	wxBoxSizer* shortButtonsSizer = new wxBoxSizer(wxVERTICAL);
 
-	shortButtonsSizer->Add(CreateClearButton(), mDefaultFlags);
+	shortButtonsSizer->Add(CreateButton(CLEAR_ID, "C"), mDefaultFlags);
 	shortButtonsSizer->Add(CreateBinaryButtons(), Utility::CreateSizerFlags(5));
 	
 	buttonsSizer->Add(shortButtonsSizer, mDefaultFlags);

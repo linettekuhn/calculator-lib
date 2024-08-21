@@ -24,6 +24,28 @@ buttonType Utility::GetType(const wxString& label)
 	}
 }
 
+buttonType Utility::GetIDType(const int& id)
+{
+	switch (id / 1000)
+	{
+	case 1:
+		return TYPE_INPUT;
+		break;
+	case 2:
+		return TYPE_UNARY_OPERATOR;
+		break;
+	case 3:
+		return TYPE_DIGIT;
+		break;
+	case 4:
+		return TYPE_BINARY_OPERATOR;
+		break;
+	default:
+		return TYPE_UNKNOWN;
+		break;
+	}
+}
+
 bool Utility::IsValidNumber(const wxString& number)
 {
 	if (number.length() == 0)

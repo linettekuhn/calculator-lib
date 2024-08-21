@@ -43,6 +43,8 @@ class Utility
 public:
 	// Returns button type based on the passed in label
 	static buttonType GetType(const wxString& label);
+	// Returns button type based on the passed in ID
+	static buttonType GetIDType(const int& id);
 	// Checks if a string is a valid number
 	static bool IsValidNumber(const wxString& number);
 	// Checks if last operand contains a passed in substring

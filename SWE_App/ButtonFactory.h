@@ -10,10 +10,6 @@ private:
     wxSizerFlags mDefaultFlags;
     
     wxButton* CreateButton(const int& id, const wxString& label);
-    wxButton* CreateClearButton();
-    wxButton* CreateDeleteButton();
-    wxButton* CreateEnterButton();
-    wxButton* CreateInputButton(const int& id, const wxString& label);
     wxBoxSizer* CreateUnaryButtons();
     wxBoxSizer* CreateBinaryButtons();
     wxBoxSizer* CreateDigitButtons();
