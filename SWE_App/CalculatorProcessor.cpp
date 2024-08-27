@@ -1,6 +1,5 @@
 #include "CalculatorProcessor.h"
 #include <math.h>
-#include <queue>
 #include <stack>
 
 // eager instantiation
@@ -9,10 +8,82 @@ CalculatorProcessor* CalculatorProcessor::mInstance = new CalculatorProcessor();
 wxString CalculatorProcessor::Calculate(wxString& equation)
 {
 	Format(equation);
+	
 	InfixToPostfix(equation);
+	
 	// postfix stack evaluator
+	std::stack<wxString> numberStack;
+	while (!mOutputQueue.empty())
+	{
+		wxString frontElement = mOutputQueue.front();
+		if (Utility::IsValidNumber(frontElement))
+		{
+			numberStack.push(frontElement);
+		}
+		else
+		{
+			char operatorSymbol = frontElement[0];
+			double rightNum;
+			double leftNum;
+			
+			// get right number
+			numberStack.top().ToDouble(&rightNum);
+			numberStack.pop();
+
+			// if binary get left number too
+			if (Utility::GetType(frontElement) == TYPE_BINARY_OPERATOR)
+			{
+				numberStack.top().ToDouble(&leftNum);
+				numberStack.pop();
+			}
+
+			// compute
+			double answer = 0;
+			switch (operatorSymbol)
+			{
+			case '+':
+				answer = leftNum + rightNum;
+				break;
+			case '—':
+				answer = leftNum - rightNum;
+				break;
+			case '*':
+				answer = leftNum * rightNum;
+				break;
+			case '/':
+				answer = leftNum / rightNum;
+				break;
+			case '%':
+				answer = fmod(leftNum, rightNum);
+			case 'S':
+				answer = sin(rightNum);
+				break;
+			case 'C':
+				answer = cos(rightNum);
+				break;
+			case 'T':
+				answer = tan(rightNum);
+				break;
+			case '-':
+				answer = rightNum * -1;
+			default:
+				break;
+			}
+
+			// add result back to the stack
+			numberStack.push(std::to_string(answer));
+		}
+		mOutputQueue.pop();
+	}
+		
+	if (numberStack.size() == 1)
+	{
+		equation = numberStack.top();
+	}
+
 	return equation;
 }
+
 
 void CalculatorProcessor::Format(wxString& equation)
 {
@@ -48,7 +119,6 @@ void CalculatorProcessor::Format(wxString& equation)
 
 void CalculatorProcessor::InfixToPostfix(wxString& equation)
 {
-	std::queue<wxString> numberQueue;
 	std::stack<wxString> operatorStack;
 
 	wxStringTokenizer tokenizer(equation, " ");
@@ -58,7 +128,7 @@ void CalculatorProcessor::InfixToPostfix(wxString& equation)
 		wxString token = tokenizer.GetNextToken();
 		if (Utility::IsValidNumber(token))
 		{
-			numberQueue.push(token);
+			mOutputQueue.push(token);
 		}
 		else
 		{
@@ -71,7 +141,7 @@ void CalculatorProcessor::InfixToPostfix(wxString& equation)
 					while (topOperator != "(")
 					{
 						operatorStack.pop();
-						numberQueue.push(topOperator);
+						mOutputQueue.push(topOperator);
 						topOperator = operatorStack.top();
 					}
 					// and discard of parenthesis
@@ -83,29 +153,18 @@ void CalculatorProcessor::InfixToPostfix(wxString& equation)
 				{
 					// then it needs to be enqueued at numberQueue, so it follows order of operations
 					operatorStack.pop();
-					numberQueue.push(topOperator);
+					mOutputQueue.push(topOperator);
 				}
 			}
 			operatorStack.push(token);
 		}
 	}
-
-	equation.Clear();
-	
 	// enqueue any remaining operators in the stack 
 	while (!operatorStack.empty())
 	{
-		numberQueue.push(operatorStack.top());
+		mOutputQueue.push(operatorStack.top());
 		operatorStack.pop();
 	}
-
-	// turn numberQueue into a postfix notation string
-	while (!numberQueue.empty())
-	{
-		equation.Append(numberQueue.front());
-		numberQueue.pop();
-	}
-
 	return;
 }
 
