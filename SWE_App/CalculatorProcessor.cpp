@@ -1,3 +1,5 @@
+#define EN_DASH wxChar(8211)
+
 #include "CalculatorProcessor.h"
 #include <math.h>
 #include <stack>
@@ -7,81 +9,13 @@ CalculatorProcessor* CalculatorProcessor::mInstance = new CalculatorProcessor();
 
 wxString CalculatorProcessor::Calculate(wxString& equation)
 {
+	mOutputQueue = std::queue<wxString>();
+	
 	Format(equation);
-	
 	InfixToPostfix(equation);
+	wxString result = Evaluate(equation);
 	
-	// postfix stack evaluator
-	std::stack<wxString> numberStack;
-	while (!mOutputQueue.empty())
-	{
-		wxString frontElement = mOutputQueue.front();
-		if (Utility::IsValidNumber(frontElement))
-		{
-			numberStack.push(frontElement);
-		}
-		else
-		{
-			char operatorSymbol = frontElement[0];
-			double rightNum;
-			double leftNum;
-			
-			// get right number
-			numberStack.top().ToDouble(&rightNum);
-			numberStack.pop();
-
-			// if binary get left number too
-			if (Utility::GetType(frontElement) == TYPE_BINARY_OPERATOR)
-			{
-				numberStack.top().ToDouble(&leftNum);
-				numberStack.pop();
-			}
-
-			// compute
-			double answer = 0;
-			switch (operatorSymbol)
-			{
-			case '+':
-				answer = leftNum + rightNum;
-				break;
-			case '—':
-				answer = leftNum - rightNum;
-				break;
-			case '*':
-				answer = leftNum * rightNum;
-				break;
-			case '/':
-				answer = leftNum / rightNum;
-				break;
-			case '%':
-				answer = fmod(leftNum, rightNum);
-			case 'S':
-				answer = sin(rightNum);
-				break;
-			case 'C':
-				answer = cos(rightNum);
-				break;
-			case 'T':
-				answer = tan(rightNum);
-				break;
-			case '-':
-				answer = rightNum * -1;
-			default:
-				break;
-			}
-
-			// add result back to the stack
-			numberStack.push(std::to_string(answer));
-		}
-		mOutputQueue.pop();
-	}
-		
-	if (numberStack.size() == 1)
-	{
-		equation = numberStack.top();
-	}
-
-	return equation;
+	return result;
 }
 
 
@@ -166,6 +100,88 @@ void CalculatorProcessor::InfixToPostfix(wxString& equation)
 		operatorStack.pop();
 	}
 	return;
+}
+
+wxString CalculatorProcessor::Evaluate(wxString& equation)
+{
+	if (equation.Freq('(') != equation.Freq(')'))
+	{
+		return "INCOMPLETE EQUATION";
+	}
+
+	std::stack<wxString> numberStack;
+	while (!mOutputQueue.empty())
+	{
+		wxString frontElement = mOutputQueue.front();
+		if (Utility::IsValidNumber(frontElement))
+		{
+			numberStack.push(frontElement);
+		}
+		else
+		{
+			wxChar operatorSymbol = frontElement[0];
+			double rightNum;
+			double leftNum;
+
+			if (numberStack.empty()) { return "INCOMPLETE EQUATION"; }
+			// get right number
+			numberStack.top().ToDouble(&rightNum);
+			numberStack.pop();
+
+			// if binary get left number too
+			if (Utility::GetType(frontElement) == TYPE_BINARY_OPERATOR)
+			{
+				if (numberStack.empty()) { return "INCOMPLETE EQUATION"; }
+				numberStack.top().ToDouble(&leftNum);
+				numberStack.pop();
+			}
+
+			// compute
+			double answer = 0;
+			switch (operatorSymbol)
+			{
+			case '+':
+				answer = leftNum + rightNum;
+				break;
+			case EN_DASH:
+				answer = leftNum - rightNum;
+				break;
+			case '*':
+				answer = leftNum * rightNum;
+				break;
+			case '/':
+				if (rightNum == 0) { return "MATH ERROR"; }
+				answer = leftNum / rightNum;
+				break;
+			case '%':
+				if (rightNum == 0) { return "MATH ERROR"; }
+				answer = fmod(leftNum, rightNum);
+			case 'S':
+				answer = sin(rightNum);
+				break;
+			case 'C':
+				answer = cos(rightNum);
+				break;
+			case 'T':
+				answer = tan(rightNum);
+				break;
+			case '-':
+				answer = rightNum * -1;
+			default:
+				break;
+			}
+
+			// add result back to the stack
+			numberStack.push(std::to_string(answer));
+		}
+		mOutputQueue.pop();
+	}
+	if (numberStack.size() == 1)
+	{
+		equation = numberStack.top();
+	}
+
+	return equation;
 }
 
 CalculatorProcessor* CalculatorProcessor::GetInstance()

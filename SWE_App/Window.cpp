@@ -7,6 +7,12 @@ wxEND_EVENT_TABLE()
 
 void Window::OnButtonClick(wxCommandEvent& event)
 {
+	if (answerDisplayed)
+	{
+		pCalculationInput->Clear();
+		answerDisplayed = false;
+	}
+
 	int id = event.GetId();
 	wxButton* buttonObject = dynamic_cast<wxButton*>(event.GetEventObject());
 	wxString label = buttonObject->GetLabel();
@@ -14,12 +20,6 @@ void Window::OnButtonClick(wxCommandEvent& event)
 	int currPos = pCalculationInput->GetInsertionPoint();
 	wxString equation = pCalculationInput->GetValue();
 
-	if (answerDisplayed)
-	{
-		pCalculationInput->Clear();
-		answerDisplayed = false;
-	}
-	
 	switch (Utility::GetIDType(id))
 	{
 	case TYPE_INPUT:
@@ -30,24 +30,16 @@ void Window::OnButtonClick(wxCommandEvent& event)
 		else if (id == CLEAR_ID)
 		{
 			pCalculationInput->Clear();
+
 		}
 		else if (id == ENTER_ID && !pCalculationInput->IsEmpty())
 		{
-			if (Utility::GetType(equation.Last()) != TYPE_DIGIT)
-			{
-				pCalculationInput->ChangeValue(equation);
-				pCalculationInput->ChangeValue("INVALID EQUATION");
-			}
-			else
-			{
-				equation = CalculatorProcessor::GetInstance()->Calculate(equation);
-				pCalculationInput->Clear();
-				pCalculationInput->ChangeValue(equation);
-				
-			}
+			pCalculationInput->Clear();
+			pCalculationInput->ChangeValue(CalculatorProcessor::GetInstance()->Calculate(equation));
 			answerDisplayed = true;
 		}
 		break;
+
 	case TYPE_UNARY_OPERATOR:
 		if (!pCalculationInput->IsEmpty() && Utility::GetType(equation.Last()) == TYPE_DIGIT)
 		{
@@ -59,10 +51,7 @@ void Window::OnButtonClick(wxCommandEvent& event)
 		}		
 		if (label == "-")
 		{
-			if (Utility::OperandContains(pCalculationInput->GetValue(), '-'))
-			{
-				return;
-			}
+			if (Utility::OperandContains(pCalculationInput->GetValue(), '-')) { return; }
 		}
 		pCalculationInput->AppendText(label);
 		if (label != "-")
@@ -70,6 +59,7 @@ void Window::OnButtonClick(wxCommandEvent& event)
 			pCalculationInput->AppendText(' ');
 		}
 		break;
+
 	case TYPE_DIGIT:
 		if (label == ".")
 		{
@@ -84,6 +74,7 @@ void Window::OnButtonClick(wxCommandEvent& event)
 		}
 		pCalculationInput->AppendText(label);
 		break;
+
 	case TYPE_BINARY_OPERATOR:
 		if (pCalculationInput->IsEmpty() || equation.Last() == '.')
 		{
@@ -102,7 +93,7 @@ void Window::OnButtonClick(wxCommandEvent& event)
 
 Window::Window() : wxFrame(nullptr, wxID_ANY, "Calculator", wxPoint(200, 200), wxSize(700, 600)),
 	pMainSizer(new wxBoxSizer(wxVERTICAL)),
-	pCalculationInput(new wxTextCtrl(this, CALCULATION_INPUT_ID, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_RIGHT))
+	pCalculationInput(new wxTextCtrl(this, CALCULATION_INPUT_ID, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_RIGHT | wxTE_READONLY))
 {	
 	SetMinSize(wxSize(320, 270));
 	ButtonFactory buttonFactory(this);

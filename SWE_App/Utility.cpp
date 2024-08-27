@@ -118,7 +118,7 @@ int Utility::GetPrecedence(const wxString& symbol)
 	}
 	else if (symbol == "S" || symbol == "T" || symbol == "C" || symbol == "(" || symbol == ")")
 	{
-		return 1;
+		return 4;
 	}
 	else
 	{
