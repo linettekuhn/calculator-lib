@@ -101,3 +101,27 @@ wxSizerFlags Utility::CreateSizerFlags(const int& proportion, const int& border)
 	sizerFlag.Expand().Border(wxALL, border);
 	return sizerFlag;
 }
+
+int Utility::GetPrecedence(const wxString& symbol)
+{
+	if (symbol == "+" || symbol == "–")
+	{
+		return 1;
+	}
+	else if (symbol == "*" || symbol == "/" || symbol == "%")
+	{
+		return 2;
+	}
+	else if (symbol == "-")
+	{
+		return 3;
+	}
+	else if (symbol == "S" || symbol == "T" || symbol == "C" || symbol == "(" || symbol == ")")
+	{
+		return 1;
+	}
+	else
+	{
+		return 0;
+	}
+}

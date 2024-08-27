@@ -51,5 +51,7 @@ public:
 	static bool OperandContains(const wxString& input, const wxString& sub);
 	// Creates box sizer flags with passed in proportion and border size
 	static wxSizerFlags CreateSizerFlags(const int& proportion = 1, const int& border = 2);
+	// Returns precedence value (1-4) of passed in symbol
+	static int GetPrecedence(const wxString& symbol);
 };
 
