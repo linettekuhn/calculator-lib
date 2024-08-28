@@ -43,10 +43,19 @@ void Window::OnButtonClick(wxCommandEvent& event)
 	case TYPE_UNARY_OPERATOR:
 		
 		if (!pCalculationInput->IsEmpty())
-		{	// add multiplication after closing parenthesis
+		{	
+			// after a negative there must be a digit or trig func
+			if (equation.Last() == '-' && label == ")")
+			{
+				return;
+			}
+			// add multiplication after closing parenthesis
 			if ((equation.Last() == ')'))
 			{
-				pCalculationInput->AppendText('*');
+				if (label != ")")
+				{
+					pCalculationInput->AppendText('*');
+				}
 			}
 			// add multiplication after digit (unless we're adding a closing parenthesis)
 			if (Utility::GetType(equation.Last()) == TYPE_DIGIT)
@@ -95,6 +104,11 @@ void Window::OnButtonClick(wxCommandEvent& event)
 		break;
 
 	case TYPE_BINARY_OPERATOR:
+		// after a negative there must be a digit or trig func
+		if (equation.Last() == '-')
+		{
+			return;
+		}
 		if (pCalculationInput->IsEmpty() || equation.Last() == '.')
 		{
 			pCalculationInput->AppendText('0');

@@ -26,7 +26,7 @@ void CalculatorProcessor::Format(wxString& equation)
 	equation.Replace("COS", "C");
 	equation.Replace("TAN", "T");
 
-	wxStringTokenizer tokenizer(equation, "()SCT-+–*/%");
+	wxStringTokenizer tokenizer(equation, "()SCT-+–*/%", wxTOKEN_RET_EMPTY_ALL);
 
 	while (tokenizer.HasMoreTokens())
 	{
@@ -80,12 +80,18 @@ void CalculatorProcessor::InfixToPostfix(wxString& equation)
 					operatorStack.pop();
 					continue;
 				}
-				// if the operator at the top of the stack has higher precedence 
-				if ((topOperator != "(") && (Utility::GetPrecedence(topOperator) > Utility::GetPrecedence(token)))
+
+				// while the operator at the top of the stack has higher precedence than holding
+				while (topOperator != "(" && (Utility::GetPrecedence(topOperator) > Utility::GetPrecedence(token)))
 				{
 					// then it needs to be enqueued at numberQueue, so it follows order of operations
 					operatorStack.pop();
-					mOutputQueue.push(topOperator);
+					mOutputQueue.push(topOperator);    
+					if (operatorStack.empty())
+					{
+						break;
+					}
+					topOperator = operatorStack.top();
 				}
 			}
 			operatorStack.push(token);
