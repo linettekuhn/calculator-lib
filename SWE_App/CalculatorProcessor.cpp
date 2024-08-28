@@ -5,7 +5,7 @@
 #include <stack>
 
 // eager instantiation
-CalculatorProcessor* CalculatorProcessor::mInstance = new CalculatorProcessor();
+CalculatorProcessor* CalculatorProcessor::mInstance = nullptr;
 
 wxString CalculatorProcessor::Calculate(wxString& equation)
 {
@@ -18,35 +18,33 @@ wxString CalculatorProcessor::Calculate(wxString& equation)
 	return result;
 }
 
-
 void CalculatorProcessor::Format(wxString& equation)
 {
 	wxString formattedEquation = "";
 	
-	equation.Replace("SIN ", "S");
-	equation.Replace("COS ", "C");
-	equation.Replace("TAN ", "T");
+	equation.Replace("SIN", "S");
+	equation.Replace("COS", "C");
+	equation.Replace("TAN", "T");
 
 	wxStringTokenizer tokenizer(equation, "()SCT-+–*/%");
-	
+
 	while (tokenizer.HasMoreTokens())
 	{
 		wxString token = tokenizer.GetNextToken();
-		// if token is a number append number and a space
+		wxString lastDelimiter = tokenizer.GetLastDelimiter();
+		
 		if (Utility::IsValidNumber(token))
 		{
 			formattedEquation.append(token);
-			// if no tokens remain, avoid adding a trailing space
-			if (tokenizer.CountTokens() == 0)
-			{
-				continue;
-			}
 			formattedEquation.append(" ");
 		}
-		// append the delimiter and a space
-		formattedEquation.append(tokenizer.GetLastDelimiter());
-		formattedEquation.append(" ");
+		if (lastDelimiter[0] != 0)
+		{
+			formattedEquation.append(lastDelimiter);
+			formattedEquation.append(" ");	
+		}
 	}
+	formattedEquation.Trim();
 	equation = formattedEquation;
 	return;
 }
@@ -83,7 +81,7 @@ void CalculatorProcessor::InfixToPostfix(wxString& equation)
 					continue;
 				}
 				// if the operator at the top of the stack has higher precedence 
-				if (Utility::GetPrecedence(topOperator) > Utility::GetPrecedence(token))
+				if ((topOperator != "(") && (Utility::GetPrecedence(topOperator) > Utility::GetPrecedence(token)))
 				{
 					// then it needs to be enqueued at numberQueue, so it follows order of operations
 					operatorStack.pop();
@@ -186,6 +184,10 @@ wxString CalculatorProcessor::Evaluate(wxString& equation)
 
 CalculatorProcessor* CalculatorProcessor::GetInstance()
 {
+	if (mInstance == nullptr)
+	{
+		mInstance = new CalculatorProcessor();
+	}
 	// singleton instance accessible to outside
     return mInstance;
 }

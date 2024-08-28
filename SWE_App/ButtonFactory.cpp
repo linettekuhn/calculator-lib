@@ -25,10 +25,10 @@ wxBoxSizer* ButtonFactory::CreateUnaryButtons()
 {
 	wxBoxSizer* unaryOperatorSizer = new wxBoxSizer(wxHORIZONTAL);
 
-	int unaryIDs[3] = { SIN_ID, COS_ID, TAN_ID };
-	wxString unaryLabels[3] = { "SIN", "COS", "TAN" };
+	int unaryIDs[5] = { SIN_ID, COS_ID, TAN_ID, LEFT_PARENTHESIS_ID, RIGHT_PARENTHESIS_ID };
+	wxString unaryLabels[5] = { "SIN", "COS", "TAN", "(", ")" };
 
-	for (int i = 0; i < 3; i++)
+	for (int i = 0; i < 5; i++)
 	{
 		unaryOperatorSizer->Add(CreateButton(unaryIDs[i], unaryLabels[i]), mDefaultFlags);
 	}

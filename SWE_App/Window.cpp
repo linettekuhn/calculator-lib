@@ -41,22 +41,37 @@ void Window::OnButtonClick(wxCommandEvent& event)
 		break;
 
 	case TYPE_UNARY_OPERATOR:
-		if (!pCalculationInput->IsEmpty() && Utility::GetType(equation.Last()) == TYPE_DIGIT)
-		{
-			if (equation.Last() == '.')
+		
+		if (!pCalculationInput->IsEmpty())
+		{	// add multiplication after closing parenthesis
+			if ((equation.Last() == ')'))
 			{
-				pCalculationInput->AppendText('0');
+				pCalculationInput->AppendText('*');
 			}
-			pCalculationInput->AppendText('*');
-		}		
-		if (label == "-")
-		{
-			if (Utility::OperandContains(pCalculationInput->GetValue(), '-')) { return; }
-		}
+			// add multiplication after digit (unless we're adding a closing parenthesis)
+			if (Utility::GetType(equation.Last()) == TYPE_DIGIT)
+			{
+				// add 0 after dot
+				if (equation.Last() == '.')
+				{
+					pCalculationInput->AppendText('0');
+				}
+				if (label != ")")
+				{
+					pCalculationInput->AppendText('*');
+				}
+			}
+		}	
+
+		// if attempting to write a negative when the operand already contains one return
+		if (label == "-" && Utility::OperandContains(pCalculationInput->GetValue(), '-')) { return; }
+
 		pCalculationInput->AppendText(label);
-		if (label != "-")
+		
+		// if trig function add ( after
+		if (!(label == "-" || label == "(" || label == ")"))
 		{
-			pCalculationInput->AppendText(' ');
+			pCalculationInput->AppendText("(");
 		}
 		break;
 
@@ -71,6 +86,10 @@ void Window::OnButtonClick(wxCommandEvent& event)
 			{
 				return;
 			}
+		}
+		if ((!pCalculationInput->IsEmpty()) && equation.Last() == ')')
+		{
+			pCalculationInput->AppendText("*");
 		}
 		pCalculationInput->AppendText(label);
 		break;
@@ -95,7 +114,7 @@ Window::Window() : wxFrame(nullptr, wxID_ANY, "Calculator", wxPoint(200, 200), w
 	pMainSizer(new wxBoxSizer(wxVERTICAL)),
 	pCalculationInput(new wxTextCtrl(this, CALCULATION_INPUT_ID, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_RIGHT | wxTE_READONLY))
 {	
-	SetMinSize(wxSize(320, 270));
+	SetMinSize(wxSize(500, 320));
 	ButtonFactory buttonFactory(this);
 
 	// text input

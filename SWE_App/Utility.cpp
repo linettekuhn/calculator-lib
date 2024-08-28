@@ -2,7 +2,7 @@
 
 buttonType Utility::GetType(const wxString& label)
 {
-	wxString unary = "SINCOSTAN-";
+	wxString unary = "SCT-()";
 	wxString digits = "0123456789.";
 	wxString binary = "+–*/%";
 
@@ -54,6 +54,10 @@ bool Utility::IsValidNumber(const wxString& number)
 	}
 	for (int i = 0; i < number.length(); i++)
 	{
+		if (number[i] == '\0')
+		{
+			break;
+		}
 		if (GetType(number[i]) != TYPE_DIGIT)
 		{
 			return false;

@@ -19,6 +19,8 @@ enum buttonID
 	SIN_ID = 2000, // unary operators
 	COS_ID,
 	TAN_ID,
+	LEFT_PARENTHESIS_ID,
+	RIGHT_PARENTHESIS_ID,
 	NEGATION_ID,
 	ZERO_ID = 3000, // digits
 	ONE_ID,
