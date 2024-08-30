@@ -197,3 +197,11 @@ CalculatorProcessor* CalculatorProcessor::GetInstance()
 	// singleton instance accessible to outside
     return mInstance;
 }
+
+void CalculatorProcessor::DeleteInstance()
+{
+	if (mInstance != nullptr)
+	{
+		delete mInstance;
+	}
+}

@@ -21,5 +21,6 @@ private:
 public:
 	wxString Calculate(wxString& equation);
 	static CalculatorProcessor* GetInstance();
+	static void DeleteInstance();
 };
 

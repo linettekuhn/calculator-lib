@@ -145,4 +145,5 @@ Window::Window() : wxFrame(nullptr, wxID_ANY, "Calculator", wxPoint(200, 200), w
 
 Window::~Window()
 {
+	CalculatorProcessor::DeleteInstance();
 }
