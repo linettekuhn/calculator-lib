@@ -1,9 +1,11 @@
 #include "CppUnitTest.h"
 #include "../SWE_App/ButtonFactory.h"
 
-namespace ButtonFactoryTests
+using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+
+namespace CalculatorProcessorTests
 {
-	TEST_CLASS(ButtonFactoryTests)
+	TEST_CLASS(CalculatorProcessorTests)
 	{
 	public:
 

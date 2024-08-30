@@ -163,7 +163,6 @@
     <ClCompile Include="..\SWE_App\Utility.cpp" />
     <ClCompile Include="ButtonFactoryTests.cpp" />
     <ClCompile Include="CalculatorProcessorTests.cpp" />
-    <ClCompile Include="SWE_AppTests.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
