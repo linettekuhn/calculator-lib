@@ -160,6 +160,7 @@ wxString CalculatorProcessor::Evaluate(wxString& equation)
 			case '%':
 				if (rightNum == 0) { return "MATH ERROR"; }
 				answer = fmod(leftNum, rightNum);
+				break;
 			case 'S':
 				answer = sin(rightNum);
 				break;
@@ -171,6 +172,7 @@ wxString CalculatorProcessor::Evaluate(wxString& equation)
 				break;
 			case '-':
 				answer = rightNum * -1;
+				break;
 			default:
 				break;
 			}
